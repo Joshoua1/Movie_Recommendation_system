@@ -1,0 +1,11 @@
+.venv/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+.vercel/
+node_modules/
+*.log
+ratings.csv
+!data/ratings.csv

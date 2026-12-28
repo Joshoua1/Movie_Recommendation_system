@@ -1,0 +1,9 @@
+.venv
+.env*
+__pycache__
+*.pyc
+*.ipynb
+node_modules
+test_cinema.py
+supabase
+.git
