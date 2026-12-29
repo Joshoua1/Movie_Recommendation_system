@@ -5,7 +5,7 @@
 <nav><a class="brand" href="/"><i>▶</i>Reel<span>pick</span></a>
 <form action="/recommend" method="post" id="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input name="title" aria-label="Search movies and series" placeholder="Search movies, TV & web series…" maxlength="120" autocomplete="off" required value="{{ title }}"><input type="hidden" name="kind" value="{{scope}}"><kbd>/</kbd><div id="suggest"></div></form>
 <button id="saved">♡ <b>My list</b> <span>0</span></button></nav>
-<div class="tabs">{% for k,n in [('all','All'),('movie','Movies'),('series','TV & Web Series')] %}<a href="/?kind={{k}}" {% if k==scope %}aria-current="page"{% endif %}>{{n}}</a>{% endfor %}<button id="profileBtn">Profile</button><button class="gold" data-night="mood">✦ Plan my night</button></div>
+<div class="tabs">{% for k,n in [('all','All'),('movie','Movies'),('series','TV & Web Series')] %}<a href="/?kind={{k}}" {% if k==scope %}aria-current="page"{% endif %}>{{n}}</a>{% endfor %}<button id="profileBtn">Guest · Sign in</button><button class="gold" data-night="mood">✦ Plan my night</button></div>
 {% if offline %}<aside>Live results are limited. Showing available matches.</aside>{% endif %}
 {% if error %}<aside>{{ error }}</aside>{% endif %}
 <main>

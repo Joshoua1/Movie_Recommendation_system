@@ -3,7 +3,8 @@ const panel=$('#night'),studio=$('#studio'),scope=form.dataset.scope
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const poster=m=>'https://images.metahub.space/poster/small/'+m.id+'/img'
 const visible=()=>movies[$('article:not([hidden]) [data-save]')?.dataset.save]||movies[cards[0]]
-let votes=JSON.parse(localStorage.getItem('night-votes')||'{}'),library,providers=document.body.dataset.providers==='yes',epoch=0
+let votes={},library,providers=document.body.dataset.providers==='yes',epoch=0
+window.replaceVotes=v=>{votes=v}
 let region=localStorage.getItem('night-region')||'US'
 const regions={US:'United States',IN:'India',GB:'United Kingdom',CA:'Canada',AU:'Australia',DE:'Germany',FR:'France',ES:'Spain',IT:'Italy',BR:'Brazil',MX:'Mexico',JP:'Japan',NL:'Netherlands',ZA:'South Africa',NZ:'New Zealand',SG:'Singapore',PH:'Philippines',ID:'Indonesia',KR:'South Korea'}
 if(!Object.hasOwn(regions,region))region='US'
@@ -184,8 +185,8 @@ function swipe(pool){
  function next(){
  const m=deck.pop()
  if(!m){openMode('dna');return}
- draw('Swipe to discover','<div class="deck"><img alt="" src="'+poster(m)+'"><h3>'+esc(m.name)+'</h3><small>'+esc(title(m))+'</small></div><div class="line center"><button id="pass">← Pass</button><button id="like" class="primary">Like →</button></div><p class="line center">Swipes update Movie DNA only on this browser.</p>')
- const vote=v=>{votes[m.id]={m,v};localStorage.setItem('night-votes',JSON.stringify(votes));next()}
+ draw('Swipe to discover','<div class="deck"><img alt="" src="'+poster(m)+'"><h3>'+esc(m.name)+'</h3><small>'+esc(title(m))+'</small></div><div class="line center"><button id="pass">← Pass</button><button id="like" class="primary">Like →</button></div><p class="line center">Swipes update Movie DNA in your account.</p>')
+ const vote=v=>{if(window.member()){window.changeProfile('night-votes',{m,v},m.id);next()}}
  $('#pass').onclick=()=>vote(-1);$('#like').onclick=()=>vote(1)
  let x
  $('.deck').onpointerdown=e=>{x=e.clientX;e.currentTarget.setPointerCapture(e.pointerId)}
@@ -195,11 +196,11 @@ function swipe(pool){
 }
 function dna(pool){
  const w=profile(),sorted=Object.entries(w).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,6)
- draw('Movie DNA','<p>Based on '+Object.keys(saved).length+' saved titles and '+Object.keys(votes).length+' swipes in this browser. A like adds a point per genre and a pass subtracts one.</p>'+
+ draw('Movie DNA','<p>Based on '+Object.keys(saved).length+' saved titles and '+Object.keys(votes).length+' swipes in your account. A like adds a point per genre and a pass subtracts one.</p>'+
  sorted.map(([g,n])=>esc(g)+' · '+n+'<meter min="0" max="'+sorted[0][1]+'" value="'+n+'"></meter>').join('')+
  '<div class="line"><button class="primary" id="start">Swipe to refine</button><button id="reset">Clear swipes</button></div><div id="out"></div>')
  $('#start').onclick=()=>swipe(pool)
- $('#reset').onclick=()=>{votes={};localStorage.removeItem('night-votes');dna(pool)}
+ $('#reset').onclick=()=>{window.changeProfile('night-votes',{});dna(pool)}
  if(sorted.length)show(pool.filter(m=>unseen(m)&&rank(m,w)>0).sort((a,b)=>rank(b,w)-rank(a,w)),m=>'Matches '+m.genres.filter(g=>w[g]>0).join(' + '))
  else $('#out').textContent='Save or like titles to build your taste profile.'
 }
@@ -260,6 +261,7 @@ document.addEventListener('click',e=>{
  const {night,action,info}=b.dataset,mode=night||action
  if(info)return openMode('info',movies[info]||saved[info])
  if(!mode)return
+ if(['dna','swipe'].includes(mode)&&!window.member())return
  if(mode==='shuffle'){shuffle(cards);filter();return}
  if(mode==='random'){
  const choices=all('#grid .cover')

@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
 const {movies,cards}=JSON.parse($('#data').textContent), form=$('form'), input=$('input'), dialog=$('dialog')
-let saved=JSON.parse(localStorage.getItem('reel-list')||'{}')
+let saved={}
 function render(target,items){
  target.replaceChildren()
  if(!items.length) target.innerHTML=target.id==='list'?'<p>Tap a heart to save a title here.</p>':'<p>No recommendations yet. Try another title.</p>'
@@ -37,7 +37,7 @@ function sync(){
 }
 function filter(){render($('#grid'),cards.map(id=>movies[id]).filter(m=>!$('select').value||m.genres.includes($('select').value)))}
 $('select').onchange=filter;filter()
-$('#saved').onclick=()=>{render($('#list'),Object.values(saved));dialog.showModal()}
+$('#saved').onclick=()=>{if(!window.member())return;render($('#list'),Object.values(saved));dialog.showModal()}
 $('#close').onclick=()=>dialog.close()
 document.addEventListener('click',e=>{
  const b=e.target.closest('button')
@@ -45,8 +45,8 @@ document.addEventListener('click',e=>{
  if(!b)return
  const {save,open}=b.dataset
  if(save){
- if(saved[save])delete saved[save];else saved[save]=movies[save]
- localStorage.setItem('reel-list',JSON.stringify(saved));sync()
+ if(!window.member())return
+ window.changeProfile('reel-list',saved[save]?null:movies[save],save)
  if(dialog.open)render($('#list'),Object.values(saved))
  }
  if(open){

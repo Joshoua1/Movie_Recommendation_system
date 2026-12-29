@@ -41,3 +41,11 @@
 #studio .bio select{font-size:14px;padding:8px}
 @media(max-width:700px){#profileBtn{font-size:12px;padding:6px 10px}}
 
+#profile{max-width:560px}
+#profileBtn{color:var(--gold)}
+.loginBox:not([hidden]){display:grid;gap:12px;margin:20px 0}
+#profileBody .loginBox input{width:100%;box-sizing:border-box;border:1px solid #505361}
+#profileBody .loginBox input:focus{outline:2px solid var(--gold)}
+#guest{width:100%;background:none;border:0;color:#ffcf80}
+#authMsg{color:#ffcf80}
+#syncNotice:not(:empty){position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#282934;padding:10px 16px;border-radius:14px;z-index:99}
