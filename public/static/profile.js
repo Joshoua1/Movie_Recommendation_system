@@ -12,7 +12,7 @@ function refresh(){
  window.replaceVotes(data['night-votes']||{})
  sync()
  const p=data['reel-person']
- badge.textContent=user?(p?.avatar||'🎬')+' '+(p?.name||'My profile'):'Guest · Sign in'
+ badge.textContent=user?(p?.avatar||'🎬')+' '+(p?.name||'My profile'):'Sign in'
 }
 const valid=m=>m&&typeof m.id==='string'&&/^tt[0-9]+$/.test(m.id)&&typeof m.name==='string'&&Array.isArray(m.genres)
 function validate(d){
@@ -106,7 +106,7 @@ function display(){
  })
  tabs[0].click();return
  }
- root.insertAdjacentHTML('beforeend','<p>Browse as a guest or sign in to sync your watchlist, viewing history and Movie DNA.</p><div class="loginBox"><input id="email" type="email" autocomplete="email" placeholder="Email address" required aria-label="Email address"><input type="password" id="passcode" autocomplete="current-password" placeholder="Password" aria-label="Password"><button class="primary" id="login">Sign in</button><button id="join">Create account</button><button id="magic">Email me a sign-in link</button></div><button id="guest">Continue as guest</button>')
+ root.insertAdjacentHTML('beforeend','<p>Sign in to sync your watchlist, history and Movie DNA across devices.</p><div class="loginBox"><input id="email" type="email" autocomplete="email" placeholder="Email address" required aria-label="Email address"><input type="password" id="passcode" autocomplete="current-password" placeholder="Password" aria-label="Password"><button class="primary" id="login">Sign in</button><button id="join">Create account</button><button id="magic">Email me a sign-in link</button></div><button id="guest">Continue as guest</button>')
  $('#guest').onclick=()=>panel.close()
  if(!client){$('.loginBox').hidden=true;$('#authMsg').textContent=loading?'Connecting…':'Sign-in unavailable. Please try again later.';return}
  async function submit(mode){

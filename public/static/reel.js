@@ -16,13 +16,18 @@ function render(target,items){
  img.loading='lazy';img.alt='';img.onerror=()=>img.remove()
  img.src='https://images.metahub.space/poster/small/'+m.id+'/img'
  cover.append(img)
- a.textContent=m.name+' ↗';a.href='https://www.imdb.com/title/'+m.id+'/'
+ a.textContent=m.name;a.title=m.name+' on IMDb';a.href='https://www.imdb.com/title/'+m.id+'/'
  info.textContent=[m.kind==='series'?'Series':'Movie',m.year,...m.genres.slice(0,1)].filter(Boolean).join(' · ')
  const detail=document.createElement('button')
- detail.dataset.info=m.id;detail.textContent='Details & ticket'
+ detail.dataset.info=m.id;detail.textContent='•••';detail.title='Details & ticket';detail.setAttribute('aria-label','Details & ticket for '+m.name)
  const watch=document.createElement('button')
- watch.dataset.watch=m.id;watch.textContent='▶ Where to watch'
+ watch.dataset.watch=m.id;watch.textContent='Where to watch'
  el.append(watch,detail)
+ if(m.rating){
+  const badge=document.createElement('span')
+  badge.className='rating';badge.textContent='★ '+m.rating;cover.append(badge)
+ }
+ el.style.setProperty('--delay',Math.min(6,target.children.length)*38+'ms')
  target.append(el)
  }
  sync()
@@ -78,13 +83,8 @@ input.oninput=()=>{
  },250)
 }
 document.onkeydown=e=>{
- if(e.key==='/'&&document.activeElement!==input&&!dialog.open&&!$('#night').open){e.preventDefault();input.focus()}
+ if(e.key==='/'&&document.activeElement!==input&&!$('#profile').open&&!dialog.open&&!$('#night').open){e.preventDefault();input.focus()}
  if(e.key==='Escape')$('#suggest').replaceChildren()
 }
 let index=0
 const slides=all('article')
-all('.controls button').forEach((b,i)=>b.onclick=()=>{
- slides[index].hidden=true;index=(index+(i?1:-1)+slides.length)%slides.length;slides[index].hidden=false
- $('.controls span').textContent='0'+(index+1)+' / 0'+slides.length
-})
-

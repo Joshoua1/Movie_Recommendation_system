@@ -1,31 +1,40 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reelpick · Movies & series</title><link rel="stylesheet" href="/static/style.css"><script defer src="/static/reel.js"></script><script defer src="/static/three.min.js"></script><script defer src="/static/cinema.js"></script><link rel="stylesheet" href="/static/night.css"><script defer src="/static/night.js"></script><script defer src="/static/profile.js"></script></head>
+<title>Reelpick · Movies & series</title><link rel="stylesheet" href="/static/style.css"><script defer src="/static/reel.js"></script><script defer src="/static/three.min.js"></script><script defer src="/static/cinema.js"></script><link rel="stylesheet" href="/static/night.css"><script defer src="/static/night.js"></script><script defer src="/static/profile.js"></script><link rel="stylesheet" href="/static/screen.css"><link rel="icon" href="/static/mark.svg"><script defer src="/static/screen.js"></script></head>
 <body data-providers="{{ 'yes' if has_providers else 'no' }}">
-<nav><a class="brand" href="/"><i>▶</i>Reel<span>pick</span></a>
-<form action="/recommend" method="post" id="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input name="title" aria-label="Search movies and series" placeholder="Search movies, TV & web series…" maxlength="120" autocomplete="off" required value="{{ title }}"><input type="hidden" name="kind" value="{{scope}}"><kbd>/</kbd><div id="suggest"></div></form>
-<button id="saved">♡ <b>My list</b> <span>0</span></button></nav>
-<div class="tabs">{% for k,n in [('all','All'),('movie','Movies'),('series','TV & Web Series')] %}<a href="/?kind={{k}}" {% if k==scope %}aria-current="page"{% endif %}>{{n}}</a>{% endfor %}<button id="profileBtn">Guest · Sign in</button><button class="gold" data-night="mood">✦ Plan my night</button></div>
+<nav><a class="brand" href="/"><img src="/static/mark.svg" alt="">Reel<span>pick</span></a>
+<div class="tabs">{% for k,n in [('all','Discover'),('movie','Movies'),('series','Series')] %}<a href="/?kind={{k}}" {% if k==scope %}aria-current="page"{% endif %}>{{n}}</a>{% endfor %}</div><form action="/recommend" method="post" id="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input name="title" aria-label="Search movies and series" placeholder="Search movies & series" maxlength="120" autocomplete="off" required value="{{ title }}"><input type="hidden" name="kind" value="{{scope}}"><kbd>/</kbd><div id="suggest"></div></form>
+<button id="saved">♡ <b>My list</b> <span>0</span></button><button id="profileBtn">Sign in</button></nav>
+
 {% if offline %}<aside>Live results are limited. Showing available matches.</aside>{% endif %}
 {% if error %}<aside>{{ error }}</aside>{% endif %}
-<main>
+<main aria-label="Featured titles">
 {% for m in features %}
 <article {% if not loop.first %}hidden{% endif %} style="--art:url('https://images.metahub.space/background/medium/{{m.id}}/img')">
-<div class="copy"><label>{{ 'YOUR SEARCH' if seed else 'IN THE SPOTLIGHT' }}</label>
-<h1>{{m.name}}</h1><div class="meta">{{ 'Series' if m.kind=='series' else 'Movie' }} · {{m.year}} &nbsp; · &nbsp; {{m.genres|sort|join('  /  ')}}</div>
+<div class="copy">
+<div class="kicker">{{ 'Your search' if seed else 'Spotlight' }}<span></span>{{ 'Series' if m.kind=='series' else 'Movie' }}</div>
+<h1 class="{{'long' if m.name|length>22 else ''}}">{{m.name}}</h1>
+<div class="meta">{% if m.facts and m.facts.rating %}<b>★ {{m.facts.rating}}</b>{% endif %}{{m.year}}{% if m.facts and m.facts.minutes %}<em></em>{{m.facts.minutes}} min{{ ' / ep' if m.kind=='series' else '' }}{% endif %}
+{% for g in (m.genres|sort)[:3] %}<span>{{g}}</span>{% endfor %}</div>
 <p>{{m.description}}</p>
-<div class="actions">{% if seed %}<a class="primary" href="#discover">See recommendations ↓</a>{% else %}<button class="primary" data-open="{{m.id}}">Find similar titles →</button>{% endif %}
-<button data-watch="{{m.id}}">▶ Where to watch</button><button data-info="{{m.id}}">Details & ticket</button><button class="heart" data-save="{{m.id}}">♡</button></div></div></article>
+<div class="actions">{% if seed %}<a class="primary" href="#discover">See recommendations ↓</a>{% else %}<button class="primary" data-open="{{m.id}}">Find similar <span>→</span></button>{% endif %}
+<button data-watch="{{m.id}}">Where to watch</button><button data-info="{{m.id}}" title="Details & ticket" aria-label="Details & ticket" class="info">i</button><button class="heart" data-save="{{m.id}}">♡</button></div></div></article>
 {% endfor %}
-{% if features|length > 1 %}<div class="controls"><button aria-label="Previous title">‹</button><span>01 / 0{{features|length}}</span><button aria-label="Next title">›</button></div>{% endif %}
+{% if features|length > 1 %}<div class="slider">
+<div class="frames">{% for m in features %}<button class="frame" aria-label="Show {{m.name}}" title="{{m.name}}" aria-current="{{'true' if loop.first else 'false'}}" style="--frame:url('https://images.metahub.space/background/medium/{{m.id}}/img')">{{loop.index}}</button>{% endfor %}</div>
+<div class="controls"><button aria-label="Previous title">‹</button><span>01 / 0{{features|length}}</span><button aria-label="Next title">›</button></div>
+<button id="autoplay" aria-label="Pause spotlight">Ⅱ</button></div>{% endif %}
 </main>
 {% if results and results|length > 1 %}<aside>Other matches {% for m in results[1:] %}<button data-open="{{m.id}}">{{m.name}} ({{m.year}}) · {{ 'Series' if m.kind=='series' else 'Movie' }}</button>{% endfor %}</aside>{% endif %}
-<section id="discover"><div class="row"><h2>{{ 'Because you liked ' + seed.name if seed else 'Popular now' }}</h2><div class="tools"><canvas id="cinema" width="380" height="190" aria-hidden="true"></canvas>
-{% for action,label in [('time','Time machine'),('random','Surprise me'),('mood','Mood mixer'),('director','Director mode')] %}<button data-action="{{action}}" aria-label="{{label}}" title="{{label}}">{{label}}</button>{% endfor %}</div><button class="stub" data-night="ticket" title="Create a movie night ticket" aria-label="Create a movie night ticket"><b>ADMIT ONE</b><span>★ ★ ★</span></button><select aria-label="Filter by genre"><option value="">All genres</option>{% for g in genres %}<option>{{g}}</option>{% endfor %}</select></div>
-<div class="modes">{% for id,name in [('mood','Mood mixer'),('squad','Squad mode'),('dna','Movie DNA'),('swipe','Swipe'),('gems','Hidden gems'),('time','Time machine'),('director','Director mode'),('shuffle','Shuffle')] %}<button data-night="{{id}}">{{name}}</button>{% endfor %}</div>
+<section id="discover"><div class="club">
+<div class="tools"><canvas id="cinema" width="380" height="190" aria-hidden="true"></canvas>
+{% for action,label in [('time','Time machine'),('random','Surprise me'),('mood','Mood mixer'),('director','Director mode')] %}<button data-action="{{action}}" aria-label="{{label}}" title="{{label}}">{{label}}</button>{% endfor %}</div><button class="stub" data-night="ticket" title="Create a movie night ticket" aria-label="Create a movie night ticket"><b>ADMIT ONE</b><span>★ ★ ★</span></button>
+<div class="modes">{% for id,name in [('mood','Plan my night'),('squad','Squad mode'),('dna','Movie DNA'),('swipe','Swipe'),('gems','Hidden gems')] %}<button data-night="{{id}}">{{name}}</button>{% endfor %}
+<button id="extras" aria-expanded="false" aria-controls="allModes">More <span>⌄</span></button></div>
+<div id="allModes" hidden>{% for id,name in [('time','Time machine'),('director','Director mode'),('shuffle','Shuffle results'),('ticket','Movie ticket')] %}<button data-night="{{id}}">{{name}}</button>{% endfor %}<button data-action="random">Surprise me</button></div></div><div class="row"><h2>{{ 'More like ' + seed.name if seed else 'Popular now' }}</h2><select aria-label="Filter by genre"><option value="">All genres</option>{% for g in genres %}<option>{{g}}</option>{% endfor %}</select></div>
 <div id="grid"></div></section>
 <footer>Title data from Cinemeta & MovieLens · Searches are shared with Cinemeta · Artwork from MetaHub</footer>
 <dialog><button id="close" aria-label="Close">×</button><h2>My list</h2><div id="list"></div></dialog>
 <dialog id="night"><button aria-label="Close planner" id="dismiss">×</button><div id="studio"></div></dialog>
-<dialog id="profile"><button id="leave" aria-label="Close profile">×</button><h2>My profile</h2><div id="profileBody"></div></dialog>
+<dialog id="profile"><button id="leave" aria-label="Close profile">×</button><img class="logoMark" src="/static/mark.svg" alt=""><h2>My profile</h2><div id="profileBody"></div></dialog>
 <script id="data" type="application/json">{{ payload|tojson }}</script></body></html>
